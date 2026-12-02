@@ -5,9 +5,9 @@ include ("../cmake/CPM.cmake")
 
 
 if (DEFINED AWCO_ONJUCE7)
-  set(AWCO_JUCETAG 7.0.12)
+  set(AWCO_JUCETAG 7.0.14-security)
 else()
-  set(AWCO_JUCETAG 8.0.4)
+  set(AWCO_JUCETAG 8.0.17-security)
 endif()
 
 message(STATUS "Getting JUCE TAG ${AWCO_JUCETAG}")
@@ -107,7 +107,7 @@ target_compile_definitions(${PROJECT_NAME} PUBLIC
         JUCE_COREGRAPHICS_DRAW_ASYNC=1
 
         JUCE_ALSA=1
-        JUCE_JACK=1
+        JUCE_JACK=$<IF:$<PLATFORM_ID:Linux>,1,0>
 
         JUCE_WASAPI=1
         JUCE_DIRECTSOUND=1
