@@ -1,0 +1,15 @@
+# BezEQ4 is the EQ out of ConsoleX3 as standalone.
+
+Now in standalone form, BezEQ4 is the EQ out of ConsoleX3. the one made to be more natural-sounding than the intense tone-shaping ability of ConsoleX2. It's basically an added layer of sophistication on BezEQ3. The refinements have to do with some tweaks that get the internal crossovers acting just a little bit more like the games with resonance that allow SmoothEQ2 (the one in ConsoleX2) to seem like it's sweeping a midrange peak to taste, when it's actually just tilting an EQ shelf. In BezEQ4, the changes allow it to act just a little more like you're sweeping something with the frequency control, even though you're not.
+
+That's because the crossovers in BezEQ4 are actually bezier splines set up to mostly follow the audio waveform. This isn't an audio or frequency process, it's a 'follow the shape' process that doesn't know what a frequency is, just that it doesn't want to make a corner beyond a certain sharpness. The result of that is an interesting interaction with loudness and slope steepness unlike traditional EQs, and BezEQ4 gives you that without the additional features of ConsoleX3, in a purer, more direct form.
+
+That makes the Airwindows EQs, in their most current iterations, the following:
+
+SmoothEQ2 (in ConsoleX2) for the steepest, most aggressive tone shaping. It should stand up to the most aggressive, modern EQ needs, while being totally intuitive and approachable. Designed for dialing in tones with four joysticks at once to hunt for the boosts, cuts and frequencies needed. SmoothEQ2's EQ is obvious, flashy, and aggressive. Makes maximum use of 'sounds like a sweepable peak, isn't'.
+
+SmoothEQ3 (in the broad tone shaping section of ConsoleH) for gentler, broad-based tone shaping that can still exert a strong effect. This one doesn't go as steep as SmoothEQ2, and it's optimized for minimal processing and low CPU. That doesn't mean it skimps on accuracy: it's got its crossovers set up to use values that let it use fewer math operations while still coming up with third-order filters. It runs very very cleanly, taking next to no CPU, and gives you graceful control of bass, treble and midrange.
+
+BezEQ4 (in ConsoleX3) steps beyond SmoothEQ3, to apply tone shaping in a way that hangs on to the raw texture of the underlying track. This will depend on the track: stuff with a lot of character will hang on to the character well through alterations in tone, making it seem like no EQ had been applied even if a lot of correction was needed. Stuff that doesn't have any character may take on a slight 'bezier filter' sound, especially if intense EQing is done that won't have an effect (cutting or boosting frequencies that aren't there to be cut or boosted). It's at its best on a full-range signal doing things that aren't meant to be heard as EQ.
+
+
