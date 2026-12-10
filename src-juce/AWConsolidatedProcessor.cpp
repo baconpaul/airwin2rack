@@ -453,8 +453,32 @@ void AWConsolidatedAudioProcessor::getStateInformation(juce::MemoryBlock &destDa
     copyXmlToBinary(*xml, destData);
 }
 
+#if JUCE_MAJOR_VERSION < 8
+// juce 7 xml parsing mishandles malformed utf-8, and our state is ascii
+static bool stateIsPlainAscii(const void *data, int sizeInBytes)
+{
+    if (data == nullptr)
+        return false;
+    if (sizeInBytes <= 8)
+        return true;
+
+    // same payload range getXmlFromBinary reads
+    auto *bytes = static_cast<const uint8_t *>(data);
+    auto len = std::min((int)juce::ByteOrder::littleEndianInt(bytes + 4), sizeInBytes - 8);
+    for (int i = 0; i < len; ++i)
+        if (bytes[8 + i] >= 0x80)
+            return false;
+    return true;
+}
+#endif
+
 void AWConsolidatedAudioProcessor::setStateInformation(const void *data, int sizeInBytes)
 {
+#if JUCE_MAJOR_VERSION < 8
+    if (!stateIsPlainAscii(data, sizeInBytes))
+        return;
+#endif
+
     std::unique_ptr<juce::XmlElement> xmlState(getXmlFromBinary(data, sizeInBytes));
 
     if (xmlState.get() != nullptr)

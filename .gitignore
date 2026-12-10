@@ -1,5 +1,6 @@
 .DS_Store
 build/
+build-juce8/
 standalone/bld/*
 dist/
 plugin.dylib

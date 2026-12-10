@@ -5,9 +5,9 @@ include ("../cmake/CPM.cmake")
 
 
 if (DEFINED AWCO_ONJUCE7)
-  set(AWCO_JUCETAG 7.0.14-security)
+  set(AWCO_JUCETAG 7.0.15-security)
 else()
-  set(AWCO_JUCETAG 8.0.17-security)
+  set(AWCO_JUCETAG 8.0.18-security)
 endif()
 
 message(STATUS "Getting JUCE TAG ${AWCO_JUCETAG}")
