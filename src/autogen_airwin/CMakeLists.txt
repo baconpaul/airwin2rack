@@ -255,6 +255,8 @@ set(AIRWIN_SOURCES
    src/autogen_airwin/ConsoleMDBussProc.cpp
    src/autogen_airwin/ConsoleMDChannel.cpp
    src/autogen_airwin/ConsoleMDChannelProc.cpp
+   src/autogen_airwin/ConsoleR.cpp
+   src/autogen_airwin/ConsoleRProc.cpp
    src/autogen_airwin/ConsoleX2Buss.cpp
    src/autogen_airwin/ConsoleX2BussProc.cpp
    src/autogen_airwin/ConsoleX2Channel.cpp
@@ -385,6 +387,8 @@ set(AIRWIN_SOURCES
    src/autogen_airwin/Dynamics2Proc.cpp
    src/autogen_airwin/Dynamics3.cpp
    src/autogen_airwin/Dynamics3Proc.cpp
+   src/autogen_airwin/Dynamics4.cpp
+   src/autogen_airwin/Dynamics4Proc.cpp
    src/autogen_airwin/Dyno.cpp
    src/autogen_airwin/DynoProc.cpp
    src/autogen_airwin/EQ.cpp
@@ -577,6 +581,8 @@ set(AIRWIN_SOURCES
    src/autogen_airwin/MeltdownProc.cpp
    src/autogen_airwin/MidAmp.cpp
    src/autogen_airwin/MidAmpProc.cpp
+   src/autogen_airwin/MidBump.cpp
+   src/autogen_airwin/MidBumpProc.cpp
    src/autogen_airwin/MidSide.cpp
    src/autogen_airwin/MidSideProc.cpp
    src/autogen_airwin/MoNoam.cpp
@@ -703,6 +709,8 @@ set(AIRWIN_SOURCES
    src/autogen_airwin/PurestConsole3BussProc.cpp
    src/autogen_airwin/PurestConsole3Channel.cpp
    src/autogen_airwin/PurestConsole3ChannelProc.cpp
+   src/autogen_airwin/PurestConsole4.cpp
+   src/autogen_airwin/PurestConsole4Proc.cpp
    src/autogen_airwin/PurestConsole4Buss.cpp
    src/autogen_airwin/PurestConsole4BussProc.cpp
    src/autogen_airwin/PurestConsole4Channel.cpp
@@ -869,6 +877,8 @@ set(AIRWIN_SOURCES
    src/autogen_airwin/TapeDitherProc.cpp
    src/autogen_airwin/TapeDust.cpp
    src/autogen_airwin/TapeDustProc.cpp
+   src/autogen_airwin/TapeDustFix.cpp
+   src/autogen_airwin/TapeDustFixProc.cpp
    src/autogen_airwin/TapeFat.cpp
    src/autogen_airwin/TapeFatProc.cpp
    src/autogen_airwin/TapeHack.cpp
