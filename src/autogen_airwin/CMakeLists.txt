@@ -711,10 +711,6 @@ set(AIRWIN_SOURCES
    src/autogen_airwin/PurestConsole3ChannelProc.cpp
    src/autogen_airwin/PurestConsole4.cpp
    src/autogen_airwin/PurestConsole4Proc.cpp
-   src/autogen_airwin/PurestConsole4Buss.cpp
-   src/autogen_airwin/PurestConsole4BussProc.cpp
-   src/autogen_airwin/PurestConsole4Channel.cpp
-   src/autogen_airwin/PurestConsole4ChannelProc.cpp
    src/autogen_airwin/PurestConsoleBuss.cpp
    src/autogen_airwin/PurestConsoleBussProc.cpp
    src/autogen_airwin/PurestConsoleChannel.cpp

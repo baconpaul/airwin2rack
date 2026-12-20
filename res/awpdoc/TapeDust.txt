@@ -14,6 +14,6 @@ TapeDust can convert ugly sharp treble attacks on pointy percussive atonal sound
 
 Of course, if you’re cool with using super-low settings, you can do that anywhere: it’s just important to register that this very specialized and dedicated tool is super picky about what it likes to work on. It’s a beautiful example of taking your production skills deeper: use something that can sound horrible and wrong, and find places where it’s in its element. You can do outlandish textural things, taking something like a clean electro mix with deep clean bass, and sticking heavy TapeDust on just one element in the mix to contrast with the un-grungy elements. I hope you like TapeDust. It’s the kind of plugin I love to make.
 
-(note: there has been a bug in this plugin causing it to sound different than intended)
+(note: there has been a bug in this plugin causing it to sound different than intended, and TapeDustFix is now available)
 
 
