@@ -1,8 +1,9 @@
 # A basic installer setup.
 #
-# This cmake file introduces two targets
+# This cmake file introduces these targets
 #  awcons-products:      moves all the built assets to a well named directory
 #  awcons-installer:   depends on awcons-products, builds an installer
+#  awcons-package:     windows only, awcons-installer without the build or staging
 #
 # Right now awcons-installer builds just the crudest zip file but this is the target
 # on which we will hang the proper installers later
@@ -54,13 +55,23 @@ endif ()
 
 add_dependencies(awcons-installer awcons-products)
 
-add_custom_command(
-        TARGET awcons-installer
-        POST_BUILD
-        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-        COMMAND echo "Installing LICENSE and so forth to ${AWCONS_PRODUCT_DIR}"
-        COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/res/LICENSE.gpl3 ${AWCONS_PRODUCT_DIR}/
-)
+set(AWCONS_PACKAGE_TARGETS awcons-installer)
+if (WIN32)
+    # awcons-installer restages, which would overwrite the files ci has signed,
+    # so awcons-package runs the same packaging without the build dependencies
+    add_custom_target(awcons-package)
+    list(APPEND AWCONS_PACKAGE_TARGETS awcons-package)
+endif ()
+
+foreach (PKG ${AWCONS_PACKAGE_TARGETS})
+    add_custom_command(
+            TARGET ${PKG}
+            POST_BUILD
+            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+            COMMAND echo "Installing LICENSE and so forth to ${AWCONS_PRODUCT_DIR}"
+            COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/res/LICENSE.gpl3 ${AWCONS_PRODUCT_DIR}/
+    )
+endforeach ()
 
 find_package(Git)
 
@@ -100,22 +111,26 @@ if (APPLE)
     )
 elseif (WIN32)
     message(STATUS "Configuring for Windows installer")
-    add_custom_command(
-            TARGET awcons-installer
-            POST_BUILD
-            WORKING_DIRECTORY ${AWCONS_PRODUCT_DIR}
-            COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/installer
-            COMMAND 7z a -r ${CMAKE_BINARY_DIR}/installer/${AWCONS_ZIP} .
-            COMMAND ${CMAKE_COMMAND} -E echo "ZIP Installer in: ${CMAKE_BINARY_DIR}/installer/${AWCONS_ZIP}")
+    foreach (PKG ${AWCONS_PACKAGE_TARGETS})
+        add_custom_command(
+                TARGET ${PKG}
+                POST_BUILD
+                WORKING_DIRECTORY ${AWCONS_PRODUCT_DIR}
+                COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/installer
+                COMMAND 7z a -r ${CMAKE_BINARY_DIR}/installer/${AWCONS_ZIP} .
+                COMMAND ${CMAKE_COMMAND} -E echo "ZIP Installer in: ${CMAKE_BINARY_DIR}/installer/${AWCONS_ZIP}")
+    endforeach ()
     find_program(AWCONS_NUGET_EXE nuget.exe PATHS ENV "PATH")
     if(AWCONS_NUGET_EXE AND NOT DEFINED AWCO_ARM64EC)
        message(STATUS "NuGet found at ${AWCONS_NUGET_EXE}")
-       add_custom_command(
-           TARGET awcons-installer
-           POST_BUILD
-           WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-           COMMAND ${AWCONS_NUGET_EXE} install Tools.InnoSetup -version 6.2.2
-           COMMAND Tools.InnoSetup.6.2.2/tools/iscc.exe /O"installer" /DAWCONS_SRC="${CMAKE_SOURCE_DIR}" /DAWCONS_BIN="${CMAKE_BINARY_DIR}" /DMyAppVersion="${AWCONS_DATE}-${VERSION_CHUNK}${AWXTRANAME}" "${CMAKE_SOURCE_DIR}/scripts/installer_win/awcons.iss")
+       foreach (PKG ${AWCONS_PACKAGE_TARGETS})
+           add_custom_command(
+               TARGET ${PKG}
+               POST_BUILD
+               WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+               COMMAND ${AWCONS_NUGET_EXE} install Tools.InnoSetup -version 6.2.2
+               COMMAND Tools.InnoSetup.6.2.2/tools/iscc.exe /O"installer" /DAWCONS_SRC="${CMAKE_SOURCE_DIR}" /DAWCONS_BIN="${CMAKE_BINARY_DIR}" /DMyAppVersion="${AWCONS_DATE}-${VERSION_CHUNK}${AWXTRANAME}" "${CMAKE_SOURCE_DIR}/scripts/installer_win/awcons.iss")
+       endforeach ()
     else()
        message(STATUS "NuGet not found!")
     endif()

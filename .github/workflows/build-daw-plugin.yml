@@ -24,21 +24,31 @@ jobs:
   build_plugin:
     name: DAW Build - ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    # the azure credential only trusts jobs in this environment
+    environment: ${{ startsWith(matrix.name, 'windows') && github.repository_owner == 'baconpaul' && github.ref == 'refs/heads/main' && 'windows-signing' || '' }}
+    permissions:
+      contents: read
+      id-token: write  # azure login
+    env:
+      SIGN_WINDOWS: ${{ startsWith(matrix.name, 'windows') && github.repository_owner == 'baconpaul' && github.ref == 'refs/heads/main' }}
     strategy:
       matrix:
         include:
           - os: windows-2022
             name: windows-x64
             cmake_args: -G"Visual Studio 17 2022" -A x64
+            signed_files: 4
 
           - os: windows-2022
             name: windows-juce7
             downgrade_juce: true
             cmake_args: -G"Visual Studio 17 2022" -A x64 -DAWCO_ONJUCE7=TRUE
+            signed_files: 4
 
           - os: windows-2022
             name: windows-arm64ec
             cmake_args: -G"Visual Studio 17 2022" -A arm64ec -DAWCO_ARM64EC=TRUE -DCMAKE_SYSTEM_VERSION=10
+            signed_files: 2
 
           - os: macos-latest
             name: macos
@@ -70,8 +80,60 @@ jobs:
           p12-file-base64: ${{ secrets.MAC_CERTS_P12 }}
           p12-password: ${{ secrets.CERT_PWD }}
 
+      # sign before packaging, so the zip and the installer hold signed copies
+      - name: Build Windows binaries
+        if: env.SIGN_WINDOWS == 'true'
+        run: |
+          cmake -S . -B ./build ${{ matrix.cmake_args }} -DCMAKE_BUILD_TYPE=Release -DBUILD_JUCE_PLUGIN=TRUE
+          cmake --build ./build --config Release --target awcons-products --parallel 3
+
+      - name: Log in to Azure
+        if: env.SIGN_WINDOWS == 'true'
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Sign Windows binaries
+        if: env.SIGN_WINDOWS == 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: oss-baconpaul
+          certificate-profile-name: oss-public-trust
+          files-folder: ${{ github.workspace }}/build/awcons-products
+          files-folder-filter: clap,vst3,exe
+          files-folder-recurse: true  # the vst3 is a folder
+
+      - name: Package Windows binaries
+        if: env.SIGN_WINDOWS == 'true'
+        run: cmake --build ./build --config Release --target awcons-package
+
+      # arm64ec only ships a zip
+      - name: Sign Windows installer
+        if: env.SIGN_WINDOWS == 'true' && matrix.name != 'windows-arm64ec'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: oss-baconpaul
+          certificate-profile-name: oss-public-trust
+          files-folder: ${{ github.workspace }}/build/installer
+          files-folder-filter: exe
+
+      # restaging while packaging would silently drop a signature
+      - name: Check Windows signatures
+        if: env.SIGN_WINDOWS == 'true'
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem build/awcons-products -Recurse -File -Include *.clap,*.vst3,*.exe) + @(Get-ChildItem build/installer -Filter *.exe)
+          $sigs = @($files | ForEach-Object { Get-AuthenticodeSignature -LiteralPath $_.FullName })
+          $sigs | Format-List Path, Status, StatusMessage, SignerCertificate, TimeStamperCertificate
+          if ($sigs.Count -ne ${{ matrix.signed_files }}) { throw "Expected ${{ matrix.signed_files }} files, found $($sigs.Count)" }
+          if ($sigs | Where-Object { $_.Status -ne 'Valid' -or -not $_.TimeStamperCertificate }) { throw "Unsigned or untimestamped files" }
+
       - name: Build release version
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && env.SIGN_WINDOWS != 'true'
         run: |
           
           export MAC_SIGNING_CERT="${{ secrets.MAC_SIGNING_CERT_NAME }}"
